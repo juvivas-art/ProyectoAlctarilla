@@ -1,0 +1,11 @@
+informe actualizaciones prototipo:
+1. Se soluciona parcialmente con capacitores ceramicos 100nf y capacitores electroliticos 4000uf aproximadamente, el ruido electrico que reiniciaba arduino.
+2. Se paso el cableado de la protoboard a placa perforada y se consigue aislar ruido electrico de la fuente externa.
+3. Aun persisten problemas extraños relacionados con la conexion electrica y se halla que si pin 2 high hacia modulo rele, este permitiria hasta el funcionamiento simultaneo de 4 bombas sin reinicios
+
+
+propuestas:
+1. crear un .exe desde c++ (cpp) que muestre los datos en tiempo real y permita tambien el control de bombas basico como menu desplegable, funcionamiento por wifi esp32
+es decir, una version windows
+2. mejorar la version linux para que interprete el informe
+3. considerar si el informe se manejara en un txt o csv (python demostro un buen manejo de datos)

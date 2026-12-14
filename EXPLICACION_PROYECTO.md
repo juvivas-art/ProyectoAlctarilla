@@ -1,3 +1,6 @@
+JUAN DAVID OVALLE REYES juovaller@unal.edu.co
+JUAN PABLO VIVAZ 
+
 # Sistema de monitoreo en tiempo real para el transporte de aguas residuales
 
 ## Resumen

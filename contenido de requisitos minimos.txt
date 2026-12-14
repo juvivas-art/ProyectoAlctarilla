@@ -1,0 +1,64 @@
+1.  FUNCIONES PROPIAS
+
+ALGUNAS FUNCIONES PROPIAS:
+
+-   posicionarCursor(int x, int y) — lineas 145 a 154. Mueve el cursor
+    de la consola a una columna y fila determinadas. Permite escribir en
+    lugares especificos de la pantalla.
+
+-   limpiarPantalla() — lineas 166 a 169. Limpia la consola antes de
+    mostrar otra pantalla.
+
+-   numero(double valor) — lineas 173 a 179. Convierte un valor numerico
+    en texto y lo muestra con dos decimales.
+
+-   leerTecla() — lineas 182 a 191. Lee la tecla que presiona el
+    usuario. Tambien identifica correctamente las flechas del teclado.
+
+-   mostrarMenu(int opcion) — lineas 967 a 995. Dibuja las opciones del
+    menu principal y marca la opcion seleccionada.
+
+-   guardarRegistroCsv() — lineas 321 a 359. Guarda en el archivo CSV la
+    hora y las mediciones recibidas de los sensores.
+
+
+
+2.  USO DE ARREGLOS Y VECTORES
+
+-   Arreglo de estados de las bombas: La seccion de bombas comienza en
+    la linea 83. La declaracion del arreglo esta en la linea 85: bool
+    bombas[numBombas] = {false, false, false, false}; Guarda el estado
+    de las cuatro bombas: false significa apagada y true significa
+    encendida.
+
+-   Arreglo con los nombres de las bombas: Se encuentra en las lineas 87
+    a 92: const string nombresBombas[numBombas] = {…}; Guarda los
+    nombres que se muestran en la pantalla de control manual.
+
+
+3.  MENU INTERACTIVO
+
+La funcion mostrarMenu(int opcion) esta en las lineas 967 a 995 y dibuja
+las opciones. La funcion menuPrincipal() esta en las lineas 998 a 1057 y
+controla la interaccion.
+
+
+4.  FUNCION RECURSIVA
+
+La funcion validarNumeroRECURSIVIDAD() se encuentra en las lineas 499 a
+524.
+
+se llama a si misma para revisar el siguiente
+caracter del texto. Comprueba si los caracteres forman un numero valido.
+Cuando llega al final del texto, devuelve el resultado de la validacion.
+
+
+5.  ESCRITURA DE ARCHIVOS CSV
+
+La funcion guardarRegistroCsv() se encuentra en las lineas 321 a 359.
+
+Primero comprueba si el programa esta en un caso de monitoreo y si el
+archivo existe o esta vacio. Despues abre el archivo para agregar
+informacion al final, escribe el encabezado si hace falta y guarda una
+linea con la hora, los niveles, los caudales y las diferencias de
+caudal.

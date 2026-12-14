@@ -1,9 +1,9 @@
-
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <ctime>
 #include <sstream>
+#include <cstdlib>
 
 using namespace std;
 
@@ -41,6 +41,16 @@ int main() {
         float q, n;
         datos >> q >> n;
 
+        if (!datos) {
+            cout << "Error: linea incompleta o con datos no validos." << endl;
+            return 1;
+        }
+
+        if (q < 0 || n < 0) {
+            cout << "Error: hay valores negativos." << endl;
+            return 1;
+        }
+
         int posicion = -1;
 
         if (punto == "P1") {
@@ -53,7 +63,7 @@ int main() {
             posicion = 2;
         }
 
-        if (posicion != -1 && datos) {
+        if (posicion != -1) {
             caudal[posicion] = q;
             nivel[posicion] = n;
             leido[posicion] = true;
@@ -77,60 +87,162 @@ int main() {
              << " cm" << endl;
     }
 
-     float TOLERANCIA = 10.0;
-     float AUMENTO_NIVEL = 20.0;
-     float NIVEL_MAXIMO = 8.0;
-
-    float variacionCaudal = 0;
-    float variacionNivel = 0;
-
-    if (caudal[0] > 0) {
-        variacionCaudal =
-            ((caudal[0] - caudal[2]) / caudal[0]) * 100;
+    if (caudal[0] == 0 || caudal[1] == 0 || nivel[0] == 0 || nivel[1] == 0) {
+        cout << "Error: caudal o nivel en cero en P1 o P2. "
+             << "Revise los sensores y el sistema." << endl;
+        return 1;
     }
 
-    if (nivel[0] > 0) {
-        variacionNivel =
-            ((nivel[2] - nivel[0]) / nivel[0]) * 100;
+    const float TOLERANCIA = 10.0;      // % 
+    const float LIMITE_CRITICO = 30.0;  // % 
+    const float AUMENTO_NIVEL = 20.0;   // % 
+    const float NIVEL_MAXIMO = 8.0;     // cm
+
+    // gravedad: 0 = normal, 1 = leve, 2 = critica
+    int gravedad = 0;
+    string falla = "";
+    string lugar = "";
+
+    int inicio[3] = {0, 1, 0};
+    int fin[3] = {1, 2, 2};
+
+    for (int i = 0; i < 3; i++) {
+
+        if (i == 2 && gravedad > 0) {
+            break;
+        }
+
+        int a = inicio[i];
+        int b = fin[i];
+
+        float bajaCaudal = ((caudal[a] - caudal[b]) / caudal[a]) * 100;
+        float subeNivel = ((nivel[b] - nivel[a]) / nivel[a]) * 100;
+
+        cout << "\nP" << a + 1 << "-P" << b + 1
+             << " | Disminucion del caudal: " << bajaCaudal
+             << "% | Variacion del nivel: " << subeNivel << "%" << endl;
+
+        if (bajaCaudal > TOLERANCIA) {
+
+            int gravedadTramo = 1;
+
+            if (bajaCaudal > LIMITE_CRITICO) {
+                gravedadTramo = 2;
+            }
+
+            string fallaTramo = "FUGA";
+
+            if (subeNivel > AUMENTO_NIVEL) {
+                fallaTramo = "OBSTRUCCION";
+            }
+
+            cout << "Posible " << fallaTramo << endl;
+
+            if (gravedadTramo > gravedad ||
+                (gravedadTramo == gravedad &&
+                 fallaTramo == "OBSTRUCCION" && falla == "FUGA")) {
+
+                gravedad = gravedadTramo;
+                falla = fallaTramo;
+
+                if (i == 0) {
+                    lugar = "tramo P1-P2";
+                }
+                else if (i == 1) {
+                    lugar = "tramo P2-P3";
+                }
+                else {
+                    lugar = "entre P1 y P3";
+                }
+            }
+        }
     }
 
-    cout << "\nVariacion del caudal: "
-         << variacionCaudal << "%" << endl;
+    for (int i = 0; i < 3; i++) {
 
-    cout << "Variacion del nivel: "
-         << variacionNivel << "%" << endl;
+        if (nivel[i] >= NIVEL_MAXIMO) {
+
+            if (falla != "SOBRECARGA") {
+                falla = "SOBRECARGA";
+                gravedad = 2;
+                lugar = "P" + to_string(i + 1);
+            }
+            else {
+                lugar = lugar + ", P" + to_string(i + 1);
+            }
+        }
+    }
 
     string alerta;
+    string decision = "No aplica";
 
-    if (nivel[0] >= NIVEL_MAXIMO ||
-        nivel[1] >= NIVEL_MAXIMO ||
-        nivel[2] >= NIVEL_MAXIMO) {
-
-        alerta = "SOBRECARGA: nivel de agua elevado.";
-
+    if (gravedad == 0) {
+        alerta = "FUNCIONAMIENTO NORMAL: no se detectaron anomalias.";
     }
-    else if (variacionCaudal > TOLERANCIA &&
-             variacionNivel > AUMENTO_NIVEL) {
-
-        alerta = "POSIBLE OBSTRUCCION: disminucion del caudal "
-                 "y aumento del nivel.";
-
+    else if (falla == "SOBRECARGA") {
+        alerta = "SOBRECARGA CRITICA en " + lugar;
     }
-    else if (variacionCaudal > TOLERANCIA) {
-
-        alerta = "POSIBLE FUGA: disminucion significativa "
-                 "del caudal.";
-
+    else if (gravedad == 2) {
+        alerta = "POSIBLE " + falla + " CRITICA en " + lugar;
     }
     else {
-
-        alerta = "FUNCIONAMIENTO NORMAL: no se detectaron "
-                 "anomalias.";
-
+        alerta = "POSIBLE " + falla + " LEVE en " + lugar;
     }
 
     cout << "\n===== RESULTADO =====" << endl;
     cout << alerta << endl;
+
+    if (gravedad > 0) {
+
+        string titulo;
+        string encabezado;
+        string color;
+        string opcion1;
+        string opcion2;
+
+        if (gravedad == 2) {
+            titulo = "*** EMERGENCIA ***";
+            encabezado = "⚠️ ALERTA CRÍTICA ⚠️";
+            color = "red";
+            opcion1 = "DETENER FLUJO";
+            opcion2 = "ENVIAR EQUIPO URGENTE";
+        }
+        else {
+            titulo = "Aviso";
+            encabezado = "Alerta leve";
+            color = "orange";
+            opcion1 = "Enviar equipo a revisar";
+            opcion2 = "Seguir monitoreando";
+        }
+
+        if (falla == "SOBRECARGA") {
+            opcion1 = "REDUCIR FLUJO DE ENTRADA";
+        }
+
+        string comando =
+            "zenity --question --width=600 --height=350 "
+            "--title='" + titulo + "' "
+            "--text='<span size=\"xx-large\" weight=\"bold\" foreground=\"" + color + "\">"
+            + encabezado + "</span>\\n\\n"
+            "<span size=\"x-large\" weight=\"bold\">" + alerta + "</span>\\n\\n"
+            "<span size=\"large\">Seleccione una acción</span>' "
+            "--ok-label='" + opcion1 + "' "
+            "--cancel-label='" + opcion2 + "'";
+
+        int resultado = system(comando.c_str());
+
+        if (resultado == 0) {
+            decision = opcion1 + " (simulado)";
+        }
+        else if (resultado == 256) {   // en Linux: Zenity devolvio 1
+            decision = opcion2 + " (simulado) o ventana cerrada";
+        }
+        else {
+            decision = "Sin decision: error en la ventana";
+        }
+
+        cout << "Decision: " << decision << endl;
+    }
 
     ofstream registro(nombreArchivo.str());
 
@@ -162,13 +274,8 @@ int main() {
                      << " cm" << endl;
         }
 
-        registro << "\nVariacion del caudal: "
-                 << variacionCaudal << "%" << endl;
-
-        registro << "Variacion del nivel: "
-                 << variacionNivel << "%" << endl;
-
         registro << "\nResultado: " << alerta << endl;
+        registro << "Decision: " << decision << endl;
 
         registro << "====================================" << endl;
 

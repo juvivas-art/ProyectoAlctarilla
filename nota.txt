@@ -1,0 +1,15 @@
+posible obstruccion 
+P1 100 4 P2 90 5 P3 80 6
+Caso	P1	P2	P3
+Normal
+	P1 100 4	P2 98 4	P3 95 4
+Fuga leve
+	P1 100 4	P2 80 4	P3 79 4
+Fuga crítica
+	P1 100 4	P2 98 4	P3 50 4
+Obstrucción leve
+	P1 100 4	P2 80 5	P3 79 5
+Obstrucción crítica
+	P1 100 4	P2 98 4	P3 55 6
+Sobrecarga
+	P1 100 4	P2 90 8	P3 80 9
